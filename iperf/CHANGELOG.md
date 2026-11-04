@@ -1,5 +1,16 @@
 # Changelog
 
+## [v1.0.4](https://github.com/espressif/iperf-cmd/releases/tag/v1.0.4)
+
+### Features
+
+- make TCP server accept timeout configurable ([e5f6431f](https://github.com/espressif/iperf-cmd/commit/e5f6431f))
+
+### Bug Fixes
+
+- drop host SIOCATMARK and fix linux calloc ([8b668b39](https://github.com/espressif/iperf-cmd/commit/8b668b39))
+- ignore doxygen anonymous-union placeholder in api.md ([c73f72ba](https://github.com/espressif/iperf-cmd/commit/c73f72ba))
+
 ## [v1.0.3](https://github.com/espressif/iperf-cmd/releases/tag/v1.0.3)
 
 ### Features
