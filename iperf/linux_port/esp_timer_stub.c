@@ -127,7 +127,7 @@ __attribute__((weak)) esp_err_t esp_timer_create(const esp_timer_create_args_t* 
         }
     }
 
-    struct esp_timer* new_timer = (struct esp_timer*) calloc(sizeof(struct esp_timer), 1);
+    struct esp_timer* new_timer = (struct esp_timer*) calloc(1, sizeof(struct esp_timer));
     if (new_timer == NULL) {
         printf("Failed to malloc timer\n");
         return ESP_FAIL;
