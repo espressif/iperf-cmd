@@ -188,7 +188,12 @@ inline static bool iperf_is_tcp_server(iperf_instance_data_t *iperf_instance)
 IRAM_ATTR static esp_err_t iperf_client_loop(iperf_instance_data_t *iperf_instance)
 {
     esp_err_t ret = ESP_OK;
-    socklen_t addr_len = sizeof(struct sockaddr);
+    socklen_t addr_len = sizeof(struct sockaddr_in);
+#if IPERF_IPV6_ENABLED
+    if (iperf_instance->socket_info.target_addr.ss_family == AF_INET6) {
+        addr_len = sizeof(struct sockaddr_in6);
+    }
+#endif
     uint32_t pkt_cnt = 0;
     const char* error_log = "sendto";
     int want_send = iperf_instance->socket_info.buffer_len;
@@ -399,6 +404,7 @@ static esp_err_t iperf_start_and_run_tcp_client(iperf_instance_data_t *iperf_ins
         memcpy(&dest_addr6.sin6_addr, iperf_instance->socket_info.destination.u_addr.ip6.addr, 16); // ipv6 address is 16 bytes
         dest_addr6.sin6_family = AF_INET6;
         dest_addr6.sin6_port = htons(iperf_instance->socket_info.dport);
+        dest_addr6.sin6_scope_id = iperf_instance->socket_info.destination.u_addr.ip6.zone; // required for link-local destinations
 
         ESP_GOTO_ON_FALSE(connect(iperf_instance->socket, (struct sockaddr *)&dest_addr6, sizeof(struct sockaddr_in6)) == 0,
                           ESP_FAIL, err, TAG_ID, "cannot start TCP client: socket is unable to connect - errno %d", errno);
@@ -537,6 +543,7 @@ static esp_err_t iperf_start_and_run_udp_client(iperf_instance_data_t *iperf_ins
         memcpy(&dest_addr6.sin6_addr, iperf_instance->socket_info.destination.u_addr.ip6.addr, 16); // ipv6 address is 16 bytes
         dest_addr6.sin6_family = AF_INET6;
         dest_addr6.sin6_port = htons(iperf_instance->socket_info.dport);
+        dest_addr6.sin6_scope_id = iperf_instance->socket_info.destination.u_addr.ip6.zone; // required for link-local destinations
 
         iperf_instance->socket = socket(AF_INET6, SOCK_DGRAM, IPPROTO_IPV6);
         ESP_GOTO_ON_FALSE((iperf_instance->socket >= 0), ESP_FAIL, err, TAG_ID, "cannot start UDP client: unable to create socket - errno %d", errno);
@@ -545,10 +552,11 @@ static esp_err_t iperf_start_and_run_udp_client(iperf_instance_data_t *iperf_ins
         memcpy(&iperf_instance->socket_info.target_addr, &dest_addr6, sizeof(dest_addr6));
 
         if (!ip6_addr_isany(&iperf_instance->socket_info.source.u_addr.ip6) || iperf_instance->socket_info.sport) {
-            struct sockaddr_in6 src_addr6;
+            struct sockaddr_in6 src_addr6 = { 0 };
             src_addr6.sin6_family = AF_INET6;
             src_addr6.sin6_port = htons(iperf_instance->socket_info.sport);
             memcpy(&src_addr6.sin6_addr, iperf_instance->socket_info.source.u_addr.ip6.addr, 16);
+            src_addr6.sin6_scope_id = iperf_instance->socket_info.source.u_addr.ip6.zone;
 
             ESP_GOTO_ON_FALSE(bind(iperf_instance->socket, (struct sockaddr *)&src_addr6, sizeof(src_addr6)) == 0,
                               ESP_FAIL, err, TAG_ID, "cannot start UDP client: unable to bind socket - errno %d", errno);
