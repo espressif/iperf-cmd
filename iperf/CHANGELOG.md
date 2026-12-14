@@ -1,5 +1,11 @@
 # Changelog
 
+## [v1.0.5](https://github.com/espressif/iperf-cmd/releases/tag/v1.0.5)
+
+### Bug Fixes
+
+- (iperf): set IPv6 scope id for link-local peers ([301fe8d6](https://github.com/espressif/iperf-cmd/commit/301fe8d6))
+
 ## [v1.0.4](https://github.com/espressif/iperf-cmd/releases/tag/v1.0.4)
 
 ### Features
